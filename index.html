@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Selenium IDE — Página de Testes</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f7f7f5;
+    --surface: #ffffff;
+    --border: #e0ddd8;
+    --text: #1a1a18;
+    --muted: #6b6b68;
+    --accent: #2563eb;
+    --accent-light: #eff6ff;
+    --success: #16a34a;
+    --success-light: #f0fdf4;
+    --danger: #dc2626;
+    --danger-light: #fef2f2;
+    --warning: #d97706;
+    --warning-light: #fffbeb;
+    --radius: 8px;
+    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  header .logo {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: -0.3px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  header .logo span {
+    background: var(--accent);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 2px 7px;
+    border-radius: 20px;
+    letter-spacing: 0;
+  }
+
+  nav a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 14px;
+    margin-left: 1.5rem;
+    transition: color .15s;
+  }
+  nav a:hover { color: var(--text); }
+
+  main {
+    max-width: 900px;
+    margin: 2rem auto;
+    padding: 0 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .page-title {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.4px;
+    margin-bottom: .25rem;
+  }
+  .page-subtitle {
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+  }
+
+  section h2 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  section h2 .badge {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 11px;
+    padding: 1px 7px;
+    border-radius: 20px;
+    font-weight: 500;
+    letter-spacing: .04em;
+  }
+
+  /* Form elements */
+  .form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .field { display: flex; flex-direction: column; gap: 5px; }
+
+  label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="number"],
+  input[type="date"],
+  select,
+  textarea {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-family: var(--font);
+    background: var(--surface);
+    color: var(--text);
+    outline: none;
+    transition: border-color .15s;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(37,99,235,.1);
+  }
+  textarea { resize: vertical; min-height: 80px; }
+
+  .checkbox-row, .radio-row {
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .checkbox-row label, .radio-row label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--text);
+  }
+
+  input[type="checkbox"], input[type="radio"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  /* Buttons */
+  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+
+  .btn {
+    padding: 8px 18px;
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    transition: background .12s, transform .1s;
+    font-family: var(--font);
+  }
+  .btn:hover { background: var(--bg); }
+  .btn:active { transform: scale(0.98); }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .btn-primary:hover { background: #1d4ed8; }
+
+  .btn-success {
+    background: var(--success);
+    color: #fff;
+    border-color: var(--success);
+  }
+  .btn-success:hover { background: #15803d; }
+
+  .btn-danger {
+    background: var(--danger);
+    color: #fff;
+    border-color: var(--danger);
+  }
+  .btn-danger:hover { background: #b91c1c; }
+
+  .btn:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+  }
+
+  /* Alerts / feedback */
+  .alert {
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    font-size: 14px;
+    margin-top: 12px;
+    display: none;
+  }
+  .alert.show { display: block; }
+  .alert-success { background: var(--success-light); color: #166534; border: 1px solid #bbf7d0; }
+  .alert-danger  { background: var(--danger-light);  color: #991b1b; border: 1px solid #fecaca; }
+  .alert-warning { background: var(--warning-light); color: #92400e; border: 1px solid #fde68a; }
+  .alert-info    { background: var(--accent-light);  color: #1e40af; border: 1px solid #bfdbfe; }
+
+  /* Table */
+  .table-wrapper { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  thead th {
+    background: var(--bg);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+  tbody tr { border-bottom: 1px solid var(--border); }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--bg); }
+  tbody td { padding: 10px 12px; }
+
+  .status-pill {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .status-ativo    { background: #dcfce7; color: #166534; }
+  .status-inativo  { background: #fee2e2; color: #991b1b; }
+  .status-pendente { background: #fef3c7; color: #92400e; }
+
+  /* Modal */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.45);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 1.75rem;
+    width: 420px;
+    max-width: 90vw;
+    box-shadow: 0 20px 60px rgba(0,0,0,.15);
+  }
+  .modal h3 { font-size: 17px; font-weight: 600; margin-bottom: .75rem; }
+  .modal p  { color: var(--muted); font-size: 14px; margin-bottom: 1.25rem; }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); margin-bottom: 1.25rem; }
+  .tab-btn {
+    padding: 8px 18px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--muted);
+    font-family: var(--font);
+    margin-bottom: -1px;
+    transition: color .15s;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .tab-panel p { font-size: 14px; color: var(--muted); line-height: 1.7; }
+
+  /* Counter */
+  .counter-box {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .counter-display {
+    font-size: 36px;
+    font-weight: 600;
+    letter-spacing: -1px;
+    min-width: 60px;
+    text-align: center;
+  }
+
+  /* Drag list */
+  .drag-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .drag-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    cursor: grab;
+    font-size: 14px;
+    transition: box-shadow .15s;
+  }
+  .drag-item:hover { box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  .drag-item .grip { color: var(--border); font-size: 16px; }
+
+  /* Search */
+  .search-wrap { position: relative; }
+  .search-wrap input { padding-left: 36px; }
+  .search-icon {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 16px;
+    pointer-events: none;
+  }
+
+  /* Range */
+  .range-row { display: flex; align-items: center; gap: 12px; }
+  input[type="range"] { flex: 1; accent-color: var(--accent); }
+  .range-val { font-size: 14px; font-weight: 500; min-width: 32px; text-align: right; }
+
+  footer {
+    text-align: center;
+    padding: 2rem 1rem;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  #toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: #1a1a18;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: var(--radius);
+    font-size: 14px;
+    z-index: 999;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity .2s, transform .2s;
+    pointer-events: none;
+  }
+  #toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+
+<div id="confirmModal" class="modal-overlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h3 id="modalTitle">Confirmar ação</h3>
+    <p id="modalBody">Tem certeza que deseja continuar com esta operação?</p>
+    <div class="modal-actions">
+      <button class="btn" id="modalCancel" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-danger" id="modalConfirm" onclick="confirmModal()">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<header>
+  <div class="logo">
+    SeleniumLab
+    <span>DEMO</span>
+  </div>
+  <nav>
+    <a href="#formulario">Formulário</a>
+    <a href="#tabela">Tabela</a>
+    <a href="#interacoes">Interações</a>
+    <a href="#alertas">Alertas</a>
+  </nav>
+</header>
+
+<main>
+  <div>
+    <h1 class="page-title">Página de testes — Selenium IDE</h1>
+    <p class="page-subtitle">Elementos interativos para gravação e reprodução de testes automatizados.</p>
+  </div>
+
+  <!-- FORMULÁRIO -->
+  <section id="formulario">
+    <h2>Formulário de cadastro <span class="badge">form</span></h2>
+    <div class="form-row">
+      <div class="field">
+        <label for="nome">Nome completo</label>
+        <input type="text" id="nome" name="nome" placeholder="Ex: João Silva" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="email">E-mail</label>
+        <input type="email" id="email" name="email" placeholder="joao@email.com">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label for="senha">Senha</label>
+        <input type="password" id="senha" name="senha" placeholder="••••••••">
+      </div>
+      <div class="field">
+        <label for="nascimento">Data de nascimento</label>
+        <input type="date" id="nascimento" name="nascimento">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label for="perfil">Perfil</label>
+        <select id="perfil" name="perfil">
+          <option value="">Selecione...</option>
+          <option value="admin">Administrador</option>
+          <option value="medico">Médico</option>
+          <option value="paciente">Paciente</option>
+          <option value="recepcionista">Recepcionista</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="quantidade">Quantidade</label>
+        <input type="number" id="quantidade" name="quantidade" min="1" max="100" value="1">
+      </div>
+    </div>
+    <div class="field" style="margin-bottom:12px;">
+      <label for="bio">Observações</label>
+      <textarea id="bio" name="bio" placeholder="Escreva aqui..."></textarea>
+    </div>
+    <div style="margin-bottom:12px;">
+      <label style="display:block;margin-bottom:6px;">Interesses</label>
+      <div class="checkbox-row">
+        <label><input type="checkbox" id="chk-tecnologia" name="interesse" value="tecnologia"> Tecnologia</label>
+        <label><input type="checkbox" id="chk-saude" name="interesse" value="saude"> Saúde</label>
+        <label><input type="checkbox" id="chk-educacao" name="interesse" value="educacao"> Educação</label>
+        <label><input type="checkbox" id="chk-financas" name="interesse" value="financas"> Finanças</label>
+      </div>
+    </div>
+    <div style="margin-bottom:16px;">
+      <label style="display:block;margin-bottom:6px;">Contato preferido</label>
+      <div class="radio-row">
+        <label><input type="radio" id="radio-email" name="contato" value="email"> E-mail</label>
+        <label><input type="radio" id="radio-sms" name="contato" value="sms"> SMS</label>
+        <label><input type="radio" id="radio-whatsapp" name="contato" value="whatsapp"> WhatsApp</label>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="btnSalvar" onclick="salvarFormulario()">Salvar cadastro</button>
+      <button class="btn" id="btnLimpar" onclick="limparFormulario()">Limpar</button>
+    </div>
+    <div id="alertFormulario" class="alert"></div>
+  </section>
+
+  <!-- TABELA -->
+  <section id="tabela">
+    <h2>Lista de usuários <span class="badge">table</span></h2>
+    <div style="display:flex;gap:10px;margin-bottom:14px;align-items:center;">
+      <div class="search-wrap" style="flex:1;">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="campoBusca" placeholder="Buscar por nome ou e-mail..." oninput="filtrarTabela(this.value)">
+      </div>
+      <button class="btn btn-primary" onclick="adicionarUsuario()">+ Adicionar</button>
+    </div>
+    <div class="table-wrapper">
+      <table id="tabelaUsuarios">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nome</th>
+            <th>E-mail</th>
+            <th>Perfil</th>
+            <th>Status</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="tbodyUsuarios">
+          <tr data-id="1">
+            <td>001</td>
+            <td>Ana Souza</td>
+            <td>ana@exemplo.com</td>
+            <td>Médico</td>
+            <td><span class="status-pill status-ativo">Ativo</span></td>
+            <td><button class="btn" style="padding:4px 12px;font-size:12px;" onclick="editarLinha(this)">Editar</button> <button class="btn btn-danger" style="padding:4px 12px;font-size:12px;" onclick="excluirLinha(this)">Excluir</button></td>
+          </tr>
+          <tr data-id="2">
+            <td>002</td>
+            <td>Bruno Lima</td>
+            <td>bruno@exemplo.com</td>
+            <td>Paciente</td>
+            <td><span class="status-pill status-pendente">Pendente</span></td>
+            <td><button class="btn" style="padding:4px 12px;font-size:12px;" onclick="editarLinha(this)">Editar</button> <button class="btn btn-danger" style="padding:4px 12px;font-size:12px;" onclick="excluirLinha(this)">Excluir</button></td>
+          </tr>
+          <tr data-id="3">
+            <td>003</td>
+            <td>Carla Mendes</td>
+            <td>carla@exemplo.com</td>
+            <td>Recepcionista</td>
+            <td><span class="status-pill status-ativo">Ativo</span></td>
+            <td><button class="btn" style="padding:4px 12px;font-size:12px;" onclick="editarLinha(this)">Editar</button> <button class="btn btn-danger" style="padding:4px 12px;font-size:12px;" onclick="excluirLinha(this)">Excluir</button></td>
+          </tr>
+          <tr data-id="4">
+            <td>004</td>
+            <td>Diego Ferreira</td>
+            <td>diego@exemplo.com</td>
+            <td>Admin</td>
+            <td><span class="status-pill status-inativo">Inativo</span></td>
+            <td><button class="btn" style="padding:4px 12px;font-size:12px;" onclick="editarLinha(this)">Editar</button> <button class="btn btn-danger" style="padding:4px 12px;font-size:12px;" onclick="excluirLinha(this)">Excluir</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:13px;color:var(--muted);margin-top:10px;" id="totalLinhas">4 registros encontrados</p>
+  </section>
+
+  <!-- INTERAÇÕES -->
+  <section id="interacoes">
+    <h2>Interações <span class="badge">ui</span></h2>
+
+    <!-- Tabs -->
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" id="tab-contador" role="tab" aria-selected="true" onclick="switchTab('contador')">Contador</button>
+      <button class="tab-btn" id="tab-range" role="tab" aria-selected="false" onclick="switchTab('range')">Range</button>
+      <button class="tab-btn" id="tab-conteudo" role="tab" aria-selected="false" onclick="switchTab('conteudo')">Conteúdo</button>
+    </div>
+
+    <div id="panel-contador" class="tab-panel active">
+      <div class="counter-box">
+        <button class="btn" id="btnDecrementar" onclick="ajustarContador(-1)">−</button>
+        <div class="counter-display" id="contadorValor">0</div>
+        <button class="btn btn-primary" id="btnIncrementar" onclick="ajustarContador(1)">+</button>
+        <button class="btn" id="btnResetContador" onclick="resetContador()" style="margin-left:8px;">Reset</button>
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin-top:12px;">Clique nos botões para incrementar ou decrementar o valor.</p>
+    </div>
+
+    <div id="panel-range" class="tab-panel">
+      <div style="margin-bottom:14px;">
+        <label style="font-size:13px;color:var(--muted);display:block;margin-bottom:8px;">Volume</label>
+        <div class="range-row">
+          <input type="range" id="rangeVolume" min="0" max="100" value="50" oninput="document.getElementById('valVolume').textContent=this.value">
+          <span class="range-val" id="valVolume">50</span>
+        </div>
+      </div>
+      <div>
+        <label style="font-size:13px;color:var(--muted);display:block;margin-bottom:8px;">Brilho</label>
+        <div class="range-row">
+          <input type="range" id="rangeBrilho" min="0" max="100" value="75" oninput="document.getElementById('valBrilho').textContent=this.value">
+          <span class="range-val" id="valBrilho">75</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="panel-conteudo" class="tab-panel">
+      <p>Esta aba demonstra a navegação por abas. O Selenium IDE pode gravar cliques em cada aba e verificar qual painel está visível através de classes CSS (<code>active</code>) ou visibilidade dos elementos.</p>
+    </div>
+  </section>
+
+  <!-- ALERTAS & DIÁLOGOS -->
+  <section id="alertas">
+    <h2>Alertas e diálogos <span class="badge">dialogs</span></h2>
+    <div class="btn-row" style="margin-bottom:16px;">
+      <button class="btn" id="btnAlertNativo" onclick="alert('Alerta nativo do navegador!')">Alert nativo</button>
+      <button class="btn" id="btnConfirmNativo" onclick="mostrarConfirm()">Confirm nativo</button>
+      <button class="btn" id="btnPromptNativo" onclick="mostrarPrompt()">Prompt nativo</button>
+      <button class="btn btn-primary" id="btnModal" onclick="abrirModal()">Abrir modal</button>
+      <button class="btn btn-success" id="btnToast" onclick="mostrarToast('Operação realizada com sucesso!')">Toast</button>
+    </div>
+
+    <div id="resultadoConfirm" class="alert alert-info" style="display:none;"></div>
+
+    <hr style="border:none;border-top:1px solid var(--border);margin:1.25rem 0;">
+
+    <h2 style="margin-bottom:1rem;">Botões de estado <span class="badge">states</span></h2>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="btnDesabilitado" disabled>Desabilitado</button>
+      <button class="btn btn-success" id="btnLoading" onclick="simularLoading(this)">Simular loading</button>
+      <button class="btn btn-danger" id="btnExcluirComModal" onclick="abrirModalExclusao()">Excluir com confirmação</button>
+    </div>
+    <div id="alertEstados" class="alert"></div>
+  </section>
+
+</main>
+
+<footer>
+  SeleniumLab Demo &nbsp;·&nbsp; Página criada para testes com Selenium IDE
+</footer>
+
+<script>
+  let contador = 0;
+  let nextId = 5;
+
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  function mostrarToast(msg) { toast(msg); }
+
+  function showAlert(id, tipo, msg) {
+    const el = document.getElementById(id);
+    el.className = 'alert alert-' + tipo + ' show';
+    el.textContent = msg;
+  }
+
+  function salvarFormulario() {
+    const nome = document.getElementById('nome').value.trim();
+    const email = document.getElementById('email').value.trim();
+    if (!nome) { showAlert('alertFormulario','danger','Preencha o nome completo.'); return; }
+    if (!email || !email.includes('@')) { showAlert('alertFormulario','danger','Informe um e-mail válido.'); return; }
+    showAlert('alertFormulario','success','Cadastro salvo com sucesso! (' + nome + ')');
+    toast('Cadastro salvo');
+  }
+
+  function limparFormulario() {
+    ['nome','email','senha','nascimento','bio','quantidade'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('perfil').value = '';
+    document.querySelectorAll('input[name="interesse"]').forEach(c => c.checked = false);
+    document.querySelectorAll('input[name="contato"]').forEach(r => r.checked = false);
+    const a = document.getElementById('alertFormulario');
+    a.className = 'alert'; a.textContent = '';
+  }
+
+  function filtrarTabela(q) {
+    const rows = document.querySelectorAll('#tbodyUsuarios tr');
+    let vis = 0;
+    rows.forEach(r => {
+      const txt = r.textContent.toLowerCase();
+      const ok = txt.includes(q.toLowerCase());
+      r.style.display = ok ? '' : 'none';
+      if (ok) vis++;
+    });
+    document.getElementById('totalLinhas').textContent = vis + ' registro' + (vis !== 1 ? 's' : '') + ' encontrado' + (vis !== 1 ? 's' : '');
+  }
+
+  function adicionarUsuario() {
+    const tbody = document.getElementById('tbodyUsuarios');
+    const id = String(nextId).padStart(3,'0');
+    const tr = document.createElement('tr');
+    tr.dataset.id = nextId;
+    tr.innerHTML = `<td>${id}</td><td>Novo Usuário ${nextId}</td><td>novo${nextId}@exemplo.com</td><td>Paciente</td><td><span class="status-pill status-pendente">Pendente</span></td><td><button class="btn" style="padding:4px 12px;font-size:12px;" onclick="editarLinha(this)">Editar</button> <button class="btn btn-danger" style="padding:4px 12px;font-size:12px;" onclick="excluirLinha(this)">Excluir</button></td>`;
+    tbody.appendChild(tr);
+    nextId++;
+    atualizarTotal();
+    toast('Usuário adicionado');
+  }
+
+  function excluirLinha(btn) {
+    const tr = btn.closest('tr');
+    tr.remove();
+    atualizarTotal();
+    toast('Registro excluído');
+  }
+
+  function editarLinha(btn) {
+    const tr = btn.closest('tr');
+    const nome = tr.cells[1].textContent;
+    toast('Editando: ' + nome);
+  }
+
+  function atualizarTotal() {
+    const vis = document.querySelectorAll('#tbodyUsuarios tr:not([style*="none"])').length;
+    document.getElementById('totalLinhas').textContent = vis + ' registro' + (vis !== 1 ? 's' : '') + ' encontrado' + (vis !== 1 ? 's' : '');
+  }
+
+  function switchTab(name) {
+    document.querySelectorAll('.tab-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected','false'); });
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    document.getElementById('tab-' + name).setAttribute('aria-selected','true');
+    document.getElementById('panel-' + name).classList.add('active');
+  }
+
+  function ajustarContador(n) {
+    contador += n;
+    document.getElementById('contadorValor').textContent = contador;
+  }
+
+  function resetContador() {
+    contador = 0;
+    document.getElementById('contadorValor').textContent = '0';
+  }
+
+  function mostrarConfirm() {
+    const r = confirm('Deseja prosseguir com a operação?');
+    const el = document.getElementById('resultadoConfirm');
+    el.style.display = 'block';
+    el.textContent = r ? '✔ Confirmado pelo usuário.' : '✖ Cancelado pelo usuário.';
+    el.className = 'alert ' + (r ? 'alert-success show' : 'alert-warning show');
+  }
+
+  function mostrarPrompt() {
+    const r = prompt('Digite seu nome:');
+    if (r) {
+      const el = document.getElementById('resultadoConfirm');
+      el.style.display = 'block';
+      el.className = 'alert alert-info show';
+      el.textContent = 'Você digitou: ' + r;
+    }
+  }
+
+  function abrirModal() { document.getElementById('confirmModal').classList.add('open'); }
+  function closeModal() { document.getElementById('confirmModal').classList.remove('open'); }
+  function confirmModal() {
+    closeModal();
+    showAlert('alertEstados','success','Ação confirmada pelo modal.');
+    toast('Confirmado!');
+  }
+
+  function abrirModalExclusao() {
+    document.getElementById('modalTitle').textContent = 'Confirmar exclusão';
+    document.getElementById('modalBody').textContent = 'Esta ação é permanente e não pode ser desfeita.';
+    abrirModal();
+  }
+
+  function simularLoading(btn) {
+    const orig = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Carregando...';
+    setTimeout(() => {
+      btn.disabled = false;
+      btn.textContent = orig;
+      showAlert('alertEstados','success','Operação concluída.');
+      toast('Concluído');
+    }, 2000);
+  }
+
+  document.getElementById('confirmModal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+</script>
+</body>
+</html>
